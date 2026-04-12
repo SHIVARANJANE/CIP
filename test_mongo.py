@@ -14,25 +14,25 @@ def test_connection():
         # The ismaster command is cheap and does not require auth.
         print("Checking server status...")
         client.admin.command('ismaster')
-        print("✅ Server is reachable!")
+        print("OK Server is reachable!")
 
         # Now try ping which requires full connection
         print("Pinging database...")
         client.admin.command('ping')
-        print("✅ PING Successful! Connection is fully working.")
+        print("OK PING Successful! Connection is fully working.")
         
     except ConfigurationError as e:
-        print(f"❌ Configuration Error: {e}")
+        print(f"ERROR Configuration Error: {e}")
         print("If this is a DNS error, try installing dnspython: pip install dnspython")
     except ConnectionFailure as e:
-        print(f"❌ Connection Failed: {e}")
+        print(f"ERROR Connection Failed: {e}")
         print("\nPossible Causes:")
         print("1. Your IP Address is not whitelisted in MongoDB Atlas.")
         print("2. Your Network/Firewall is blocking Port 27017 (common on University/Office WiFi).")
         print("3. VPN or Proxy interference.")
         print("\nTry connecting to a Mobile Hotspot to test.")
     except Exception as e:
-        print(f"❌ Unexpected Error: {e}")
+        print(f"ERROR Unexpected Error: {e}")
 
 if __name__ == "__main__":
     test_connection()

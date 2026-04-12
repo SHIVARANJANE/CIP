@@ -5,6 +5,7 @@ from backend.database import db
 from backend.models import ApplianceSchema, UpdateApplianceSchema
 from backend.routers.users import get_current_user
 from backend.websocket_manager import manager
+from backend.ml_health import predictor
 
 router = APIRouter(prefix="/appliances", tags=["Appliances"])
 
@@ -153,9 +154,22 @@ async def show_appliance(id: str, current_user = Depends(get_current_user)):
                     "power_history": appliance["power_history"]
                 }})
             
-            # Check for critical health (moved outside needs_update to trigger on every view)
+            # Check for critical health using ML Predictor
+            ml_health = predictor.calculate_health(
+                appliance_id=id,
+                category=appliance.get("category", "General"),
+                v_arr=appliance.get("voltage_history", []),
+                i_arr=appliance.get("current_history", []),
+                p_arr=appliance.get("power_history", [])
+            )
+            
+            if ml_health is not None:
+                health_score = ml_health
+            else:
+                health_score = appliance.get("health_score", 100)
+                
+            appliance["health_score"] = health_score
             new_status = appliance.get("status", "Healthy")
-            health_score = appliance.get("health_score", 100)
             
             if health_score < 50:
                 new_status = "Critical"
@@ -164,8 +178,8 @@ async def show_appliance(id: str, current_user = Depends(get_current_user)):
             else:
                 new_status = "Healthy"
 
-            if new_status != appliance.get("status"):
-                await db.get_database().appliances.update_one({"id": id}, {"$set": {"status": new_status}})
+            if new_status != appliance.get("status") or ml_health is not None:
+                await db.get_database().appliances.update_one({"id": id}, {"$set": {"status": new_status, "health_score": health_score}})
                 appliance["status"] = new_status # Update the local object to return correct data immediately
 
             if health_score < 70:

@@ -31,11 +31,11 @@ async def connect_to_mongo():
         )
         # PING to verify connection
         await db.client.admin.command('ping')
-        print("✅ MongoDB Connection Verified!")
+        print("OK MongoDB Connection Verified!")
         db.db = db.client.appliance_monitor
     except Exception as e:
-        print(f"❌ MongoDB Connection Failed: {e}")
-        print("⚠️  CRITICAL ERROR: Your system is blocking the SSL handshake.")
+        print(f"ERROR MongoDB Connection Failed: {e}")
+        print("WARNING  CRITICAL ERROR: Your system is blocking the SSL handshake.")
         print("   Most likely cause: Antivirus (Kaspersky/Bitdefender/McAfee) 'Encrypted Web Scan' or 'SSL Scanning'.")
         print("   Solution: Disable SSL/HTTPS Scanning in your Antivirus settings for port 27017.")
         print("   Alternative: Install MongoDB Community Server locally.")
